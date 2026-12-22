@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM lab finder</title>
+<meta name="description" content="Find UVM faculty by research topic. A discovery tool for undergraduates from the FOUR office at the University of Vermont.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1712);--ink:light-dark(#13201a,#eaf1ec);--mute:light-dark(#4d5c54,#a9b8af);--line:light-dark(#d3dbd6,#2b3b33);--soft:light-dark(#eef4f0,#15261e);--link:light-dark(#0f5c3c,#8fd9b2);--green:#154734;--gold:#ffd416}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+a{color:var(--link);text-underline-offset:3px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,select,input{font:inherit;min-height:44px;border-radius:6px}button{cursor:pointer}
+[hidden]{display:none!important}
+.m{color:var(--mute);font-size:14px;margin:0}
+header{background:var(--green);color:#fff;padding-block:36px 30px}
+h1{font-weight:800;font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 20px}
+header label{display:block;font-weight:600;margin-bottom:7px}
+#q{width:100%;max-width:720px;min-height:54px;border:0;padding:0 16px;background:#fff;color:#13201a;color-scheme:light;font-size:18px}
+#try{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px}
+#try button{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0}
+.draft{background:var(--gold);color:#13201a;font-size:15px;padding-block:10px}.draft a{color:inherit}
+#topics{padding-block:30px 10px}
+#topics h2,#res h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px;font-weight:800}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px}
+.g button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;background:none;color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 16px}
+.g strong{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.25;color:var(--link)}
+.g strong i{font-style:normal;font-weight:400;font-size:15px;color:var(--mute)}
+.g button:hover strong{text-decoration:underline}
+.g span{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.b{background:var(--bg);color:var(--ink);border:1px solid var(--mute);padding:0 14px}
+button[aria-pressed=true]{background:var(--gold);color:#13201a;border-color:var(--gold)}
+.top{display:flex;justify-content:flex-end;padding-top:14px}
+#res{padding-block:4px 10px}
+#back{background:none;border:0;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:0;margin-bottom:6px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}#chips .b{font-size:15px;border-radius:22px}
+.f{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.f label{font-size:14px;font-weight:600;flex:0 1 270px}.f select{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--mute);padding:0 10px}
+#list article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:6px 36px;padding-block:22px;border-top:1px solid var(--line)}
+h3{font-size:20px;line-height:1.2;margin:0 0 3px}
+.s{margin:10px 0;max-width:68ch}
+.st{display:inline-block;font-size:14px;font-weight:600;padding:3px 9px;border-radius:4px;background:var(--soft);margin:0 6px 6px 0}.st.r{background:var(--gold);color:#13201a}
+.l{list-style:none;margin:0 0 10px;padding:0;font-size:15px}.l li{margin-bottom:5px}
+.save{font-size:14px}
+#list h4{font-size:18px;margin:26px 0 12px}
+footer{background:var(--soft);margin-top:40px;padding-block:36px}
+footer .in{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}
+footer h2{font-size:22px;margin:0 0 6px;line-height:1.2}footer p{margin:0 0 10px}
+@media(max-width:860px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#list article,footer .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>UVM lab finder</h1>
+<label for="q">What do you want to research?</label>
+<input id="q" type="search" list="tl" placeholder="Try climate change, robots or anxiety" autocomplete="off"><datalist id="tl"></datalist>
+<div id="try"></div></div></header>
+<div class="draft"><div class="in"><b>Working draft.</b> Built from public web pages. Check a lab's own page before you write, and tell <a href="mailto:FOUR@uvm.edu">FOUR@uvm.edu</a> if something is wrong.</div></div>
+<main class="in">
+<div class="top"><button id="mine" class="b" aria-pressed="false">My shortlist</button></div>
+<section id="topics"><h2 id="load">Loading topics</h2><div class="g" id="grid"></div></section>
+<section id="res" hidden><button id="back">All topics</button><h2 id="h" aria-live="polite"></h2>
+<div id="chips"></div>
+<div class="f"><label for="u">Experience with undergraduates<select id="u"><option value="">Any</option></select></label><label for="d">Department<select id="d"><option value="">All departments</option></select></label></div>
+<div id="list"></div></section>
+</main>
+<footer><div class="in">
+<section><h2>Before you email a lab</h2>
+<p>Read the lab's page and one recent paper. Then say what caught your interest, what you've studied and how many hours you can give.</p>
+<p>"Not stated" doesn't mean no. It means we haven't found an answer, so ask. "Has advised undergrads" and "Often supervises undergrads" show experience with students, not a current opening.</p>
+<p>You contact faculty and secure a sponsor yourself. For advice on getting started, write to <a href="mailto:FOUR@uvm.edu">FOUR@uvm.edu</a>.</p></section>
+<section><h2>About this list</h2>
+<p>It covers most science, engineering, environment and social science departments, and Larner's research departments. The humanities, Education, Business, Nursing and Larner's hospital-based departments are only partly covered. If a topic looks thin, check department pages too.</p>
+<p>Summaries were drafted with AI from public web pages. FOUR's own records show which faculty have advised undergraduates. The list holds no student information. Linked CVs, profiles and lab sites are public pages kept by UVM or the faculty.</p>
+<p class="m" id="date"></p><p class="m"><a href="https://www.uvm.edu">University of Vermont</a> · <a href="https://www.uvm.edu/compliance/website-privacy-policy/terms-use">Privacy and terms of use</a></p></section>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const R='Listed as recruiting',V='Often supervises undergrads',S='Has advised undergrads',T='Undergrads on team',N='Not stated';
+// words students may type that the summaries don't use
+const SYN={'Brain & nerves':'neuroscience neurology brain nervous system','Heart & blood':'cardiovascular cardiology','Infection & immunity':'immunology microbiology disease virology pathogens infectious','DNA & genes':'genetics genomics molecular biology','Mind & behavior':'psychology mental health behavior','Health & medicine':'medical medicine clinical pre-med premed healthcare','Environment & climate':'sustainability environmental ecology','Plants, animals & food':'agriculture botany veterinary animal science','Computing & data':'computer science coding programming statistics math data science ai','Engineering & energy':'engineer','Physics, chemistry & materials':'chemist physicist nanotechnology','Society & policy':'sociology politics government anthropology social science education','Arts & humanities':'art arts film history literature philosophy language languages religion','Ecology & evolution':'animals biology wildlife','Cancer':'oncology tumor','Cell biology':'cells microscope microscopy','Proteins & structure':'biochemistry protein',
+'Anxiety & mood':'depression mental health','Robotics':'robots','Artificial intelligence':'ai chatgpt llm machine learning','Climate change':'global warming','Bones, joints & movement':'biomechanics physical therapy sports','Alzheimer\'s & ALS':'dementia neurodegeneration','Maps & GIS':'geography geospatial','Ocean life':'marine biology','Addiction & smoking':'drugs opioids vaping','Food security & nutrition':'diet dietetics hunger','Quantum & solids':'condensed matter','Wildlife':'animals','Archaeology':'bones ancient','Child & teen development':'kids youth'};
+const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const go=X=>{
+ const words=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const flat=a=>' '+words(a.join(' ')).replace(/[^a-z0-9]+/g,' ')+' ',syn=a=>a.map(t=>SYN[t]||'');
+ X.forEach(x=>{x.hay=flat([x.s,x.d,...x.t,...x.k,...syn([...x.t,...x.k])]);x.near=x.g?' ':flat([x.s,...x.k,...syn(x.k)])});
+ const count=(a,f)=>{const c={};a.forEach(x=>f(x).forEach(k=>c[k]=(c[k]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+ const TO=count(X,x=>x.t).map(a=>a[0]).sort(),SP=count(X,x=>x.k).map(a=>a[0]).sort();
+ const clear={t:'',k:'',q:'',u:'',d:'',mine:false};
+ let s={...clear},saved=new Set();
+ try{saved=new Set(JSON.parse(localStorage.getItem('labs')||'[]'))}catch(e){}
+ $('load').textContent='Or browse by topic';
+ $('grid').innerHTML=TO.map(t=>{const a=X.filter(x=>x.t.includes(t)),k=count(a,x=>x.k).map(z=>z[0]).filter(z=>z!==t).slice(0,3);return `<button data-t="${h(t)}"><strong>${h(t)}<i>${a.length}</i></strong>${k.length?`<span>${h(k.join(', '))}</span>`:''}</button>`}).join('');
+ $('tl').innerHTML=[...new Set([...TO,...SP])].map(t=>`<option value="${h(t)}">`).join('');
+ $('try').innerHTML=['Climate change','Artificial intelligence','Cancer','Child & teen development','Forests & maple','Robotics'].filter(t=>SP.includes(t)).map(t=>`<button data-q="${h(t)}">${h(t)}</button>`).join('');
+ $('u').insertAdjacentHTML('beforeend',[R,V,S,T,N].map(v=>`<option>${h(v)}</option>`).join(''));
+ const hit=(x,q,near)=>words(q).split(/[^a-z0-9]+/).filter(w=>w&&!['and','the','of','in','a'].includes(w)).every(w=>(near?x.near:x.hay).includes(' '+(w.length>3?w.replace(/s$/,''):w)+(w.length<4?' ':'')));
+ const rank=x=>(x.g?10:0)+(x.u.includes(R)?0:x.u.includes(V)?1:x.u.length?2:3);
+ const last=x=>x.n.split(' ').pop();
+ const A=(u,t)=>u?`<li><a href="${h(u)}" target="_blank" rel="noopener">${t}</a></li>`:'';
+ const card=x=>`<article data-n="${h(x.n)}"><div><h3>${h(x.n)}</h3><p class="m">${h(x.r)}, ${h(x.d)}</p>
+<p class="s">${x.g?'Research summary still to come.'+(x.p?' See the UVM profile.':''):h(x.s)}</p>${x.un?`<p class="s"><b>${h(x.un)}</b></p>`:''}
+<div>${(x.u.length?x.u:['Undergrads: not stated']).map(v=>`<span class="st ${v===R?'r':''}">${h(v)}</span>`).join('')}</div>
+<p class="m">${x.src?`Source: <a href="${h(x.src)}" target="_blank" rel="noopener">public web page</a>, ${x.on==='undated'?'date not shown':'as of '+h(x.on)}`:'Source: FOUR office records'}</p></div>
+<div><ul class="l">${x.e?`<li><a href="mailto:${h(x.e)}">${h(x.e)}</a></li>`:'<li class="m">Email not found yet</li>'}${A(x.c,'CV'+(x.cy?' ('+x.cy+')':''))}${A(x.w,'Lab or personal site')}${A(x.p,'UVM profile')}${A(x.b,'Publications')}</ul><button class="save b" aria-pressed="${saved.has(x.n)}">${saved.has(x.n)?'Saved':'Save to shortlist'}</button></div></article>`;
+ const tally=()=>{$('mine').textContent=`My shortlist (${X.filter(x=>saved.has(x.n)).length})`};
+ const draw=()=>{
+  tally();$('mine').setAttribute('aria-pressed',s.mine);
+  const on=s.mine||s.t||s.q.trim().length>1;$('topics').hidden=!!on;$('res').hidden=!on;$('try').hidden=!!on;if(!on)return;
+  const exact=[...SP,...TO].find(t=>t.toLowerCase()===s.q.trim().toLowerCase());
+  let a=X.filter(x=>s.mine?saved.has(x.n):s.t?x.t.includes(s.t):exact?x.k.includes(exact)||x.t.includes(exact):hit(x,s.q));
+  const ks=s.mine?[]:count(a,x=>x.k).filter(z=>z[0]!==exact).slice(0,14);
+  if(s.k&&!a.some(x=>x.k.includes(s.k)))s.k='';
+  $('chips').innerHTML=ks.map(([k,n])=>`<button class="b" data-k="${h(k)}" aria-pressed="${k===s.k}">${h(k)} (${n})</button>`).join('');
+  if(s.k)a=a.filter(x=>x.k.includes(s.k));
+  const ds=[...new Set(a.map(x=>x.d))].sort();if(s.d&&!ds.includes(s.d))s.d='';
+  $('d').innerHTML='<option value="">All departments</option>'+ds.map(v=>`<option${v===s.d?' selected':''}>${h(v)}</option>`).join('');$('u').value=s.u;
+  if(s.d)a=a.filter(x=>x.d===s.d);if(s.u)a=a.filter(x=>s.u===N?!x.u.length:x.u.includes(s.u));
+  a.sort((x,y)=>rank(x)-rank(y)||last(x).localeCompare(last(y)));
+  const nm=s.mine?'My shortlist':s.k||s.t||exact||s.q.trim();
+  const free=s.q.trim()&&!s.t&&!s.mine&&!exact&&!s.k,near=free?a.filter(x=>hit(x,s.q,1)):[],split=near.length>0&&near.length<a.length;
+  $('h').textContent=split?`${nm}: ${near.length} close ${near.length===1?'match':'matches'}`:`${nm}: ${a.length} ${a.length===1?'person':'people'}`;
+  const f=a.filter(x=>!x.g&&(!split||near.includes(x))),wide=split?a.filter(x=>!x.g&&!near.includes(x)):[],g=a.filter(x=>x.g);
+  const part=(t,z)=>z.length?`<h4>${t} (${z.length})</h4>`+z.map(card).join(''):'';
+  $('list').innerHTML=a.length?f.map(card).join('')+part('Others in the wider field',wide)+part('Also in this field, summary to come',g):`<p>${s.mine?'Nothing saved yet. Pick a topic and save people you want to contact.':s.u||s.d?'Nobody matches those filters. Try setting them back to Any.':'No match for that topic. Try a broader word, or go back to the full topic list. This searches research topics, not names.'}</p>`;
+ };
+ const set=(n,top)=>{Object.assign(s,n);$('q').value=s.q;draw();if(top)$(s.t||s.q||s.mine?'res':'topics').scrollIntoView({block:'start'})};
+ const hash=()=>{const t=TO.find(t=>slug(t)===location.hash.slice(1));if(t)set({...clear,t});else if(!location.hash&&s.t)set(clear)};
+ $('grid').onclick=e=>{const b=e.target.closest('button');if(b){set({...clear,t:b.dataset.t},1);location.hash=slug(b.dataset.t)}};
+ $('try').onclick=e=>{const b=e.target.closest('button');if(b)set({...clear,q:b.dataset.q},1)};
+ $('chips').onclick=e=>{const b=e.target.closest('button');if(b)set({k:s.k===b.dataset.k?'':b.dataset.k})};
+ $('q').oninput=()=>{Object.assign(s,{...clear,q:$('q').value});if(location.hash)history.replaceState(null,'',location.pathname+location.search);draw()};
+ $('back').onclick=()=>{set(clear,1);if(location.hash)location.hash=''};
+ $('mine').onclick=()=>set({...clear,mine:!s.mine});
+ $('u').onchange=()=>set({u:$('u').value});$('d').onchange=()=>set({d:$('d').value});
+ $('list').onclick=e=>{const b=e.target.closest('.save');if(!b)return;const n=b.closest('article').dataset.n;saved.has(n)?saved.delete(n):saved.add(n);try{localStorage.setItem('labs',JSON.stringify([...saved]))}catch(e){}const o=saved.has(n);b.textContent=o?'Saved':'Save to shortlist';b.setAttribute('aria-pressed',o);if(s.mine)draw();else tally()};
+ addEventListener('hashchange',hash);draw();hash();
+};
+fetch('labs.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;const m=new Date(r.headers.get('last-modified')||'');if(!isNaN(m))$('date').textContent='List last updated '+m.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+'.';return r.json()}).then(go).catch(()=>{$('load').textContent='The list could not load. Refresh the page to try again.'});
+}
+</script></body></html>
